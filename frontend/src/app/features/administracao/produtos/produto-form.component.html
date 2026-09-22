@@ -1,0 +1,45 @@
+<div class="cabecalho"><div><a routerLink="/admin/produtos">← Voltar aos produtos</a>
+  <h1>{{ editando ? 'Editar produto' : 'Novo produto' }}</h1>
+  <p class="descricao">{{ editando ? 'Mantenha os dados do produto atualizados.' : 'Cadastre um produto para venda.' }}</p>
+</div></div>
+@if (toast()) { <div class="toast" role="status">{{ toast() }}</div> }
+@if (carregando()) { <p class="estado" role="status">Carregando produto…</p> }
+@if (mensagemCategoriasErro()) {
+  <div class="aviso erro" role="alert">{{ mensagemCategoriasErro() }}
+    <button type="button" (click)="tentarCategoriasNovamente()" [disabled]="carregandoCategorias()">Tentar carregar categorias</button>
+  </div>
+}
+@if (mensagemErro()) { <div class="aviso erro" role="alert">{{ mensagemErro() }}
+  @if (!pronto() && !carregando()) { <button type="button" (click)="carregar()">Tentar novamente</button> }</div> }
+@if (pronto()) {
+  <form class="card" [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+    <fieldset [disabled]="salvando()"><legend>Dados do produto</legend>
+      <div class="campo"><label for="codigoBarras">Código de barras</label>
+        <input id="codigoBarras" formControlName="codigoBarras" maxlength="50" inputmode="numeric"
+          [attr.aria-invalid]="formulario.controls.codigoBarras.touched && formulario.controls.codigoBarras.invalid" aria-describedby="erro-codigo" />
+        <small id="erro-codigo" class="erro">@if (formulario.controls.codigoBarras.touched && formulario.controls.codigoBarras.invalid) { Informe um código de até 50 caracteres. }</small>
+      </div>
+      <div class="campo"><label for="nome">Nome</label>
+        <input id="nome" formControlName="nome" maxlength="150"
+          [attr.aria-invalid]="formulario.controls.nome.touched && formulario.controls.nome.invalid" aria-describedby="erro-nome" />
+        <small id="erro-nome" class="erro">@if (formulario.controls.nome.touched && formulario.controls.nome.invalid) { Informe um nome de até 150 caracteres. }</small>
+      </div>
+      <div class="campo"><label for="preco">Preço</label>
+        <input id="preco" formControlName="preco" inputmode="decimal" placeholder="R$ 0,00"
+          (input)="aplicarMascara($event)" (focus)="selecionar($event)"
+          [attr.aria-invalid]="formulario.controls.preco.touched && formulario.controls.preco.invalid" aria-describedby="erro-preco" />
+        <small id="erro-preco" class="erro">@if (formulario.controls.preco.touched && formulario.controls.preco.invalid) { Informe um preço maior que zero, com até duas casas decimais. }</small>
+      </div>
+      <div class="campo"><label for="categoriaId">Categoria</label>
+        <select id="categoriaId" formControlName="categoriaId"
+          [attr.aria-invalid]="formulario.controls.categoriaId.touched && formulario.controls.categoriaId.invalid">
+          <option [ngValue]="0">Selecione uma categoria</option>
+          @for (categoria of categorias(); track categoria.id) { <option [ngValue]="categoria.id">{{ categoria.nome }}</option> }
+        </select>
+        <small class="erro">@if (formulario.controls.categoriaId.touched && formulario.controls.categoriaId.invalid) { Selecione uma categoria. }</small>
+      </div>
+    </fieldset>
+    <div class="acoes rodape"><button class="primario" type="submit" [disabled]="salvando()">{{ salvando() ? 'Salvando…' : 'Salvar produto' }}</button>
+      <button type="button" (click)="cancelar()" [disabled]="salvando()">Cancelar</button></div>
+  </form>
+}

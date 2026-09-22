@@ -1,0 +1,41 @@
+<h1>Controle de estoque</h1>
+<p>Quantidades em unidades. Ajustes corrigem o saldo sem permitir estoque negativo.</p>
+@if (erro()) { <p role="alert">{{ erro() }}</p> }
+@if (sucesso()) { <p role="status">{{ sucesso() }}</p> }
+@if (ocupado()) { <p role="status">Processando…</p> }
+<form [formGroup]="filtros" (ngSubmit)="carregar()">
+ <label>Nome ou código de barras <input formControlName="filtro" maxlength="150"></label>
+ <label>Situação <select formControlName="ativo"><option value="">Todos</option><option value="true">Ativos</option><option value="false">Inativos</option></select></label>
+ <label><input type="checkbox" formControlName="baixo"> Somente abaixo do mínimo</label>
+ <button [disabled]="ocupado() || filtros.invalid">Consultar</button>
+</form>
+@if (pagina(); as p) {
+ <div class="tabela"><table><thead><tr><th>Produto</th><th>Código</th><th>Saldo</th><th>Mínimo</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
+ @for (item of p.content; track item.produtoId) {
+  <tr [class.baixo]="item.baixoEstoque"><td>{{ item.nome }}</td><td>{{ item.codigoBarras }}</td><td>{{ item.saldo }}</td><td>{{ item.estoqueMinimo }}</td><td>{{ item.ativo ? 'Ativo' : 'Inativo' }} @if (item.baixoEstoque) { <strong>Estoque baixo</strong> }</td><td><button type="button" [disabled]="ocupado()" (click)="selecionar(item)">Detalhes / extrato</button></td></tr>
+ } @empty { <tr><td colspan="6">Nenhum produto encontrado.</td></tr> }
+ </tbody></table></div>
+ <nav aria-label="Páginas de estoque"><button [disabled]="ocupado() || p.number === 0" (click)="carregar(p.number - 1)">Anterior</button><span>Página {{ p.number + 1 }} — {{ p.totalElements }} produtos</span><button [disabled]="ocupado() || p.number + 1 >= p.totalPages" (click)="carregar(p.number + 1)">Próxima</button></nav>
+}
+@if (selecionado(); as produto) {
+ <section aria-label="Detalhes do produto"><h2>{{ produto.nome }} — saldo {{ produto.saldo }}</h2>
+ @if (produto.ativo) {
+ <form [formGroup]="minimo" (ngSubmit)="salvarMinimo()"><label>Estoque mínimo <input type="number" min="0" step="1" formControlName="valor"></label><button [disabled]="ocupado() || minimo.invalid">Salvar mínimo</button></form>
+ <h3>Nova movimentação</h3>
+ <form [formGroup]="movimento" (ngSubmit)="registrar()">
+ <label>Tipo <select formControlName="tipo"><option value="ENTRADA">Entrada</option><option value="SAIDA">Saída</option><option value="AJUSTE_ENTRADA">Ajuste: adicionar</option><option value="AJUSTE_SAIDA">Ajuste: retirar</option></select></label>
+ <label>Quantidade (unidades inteiras) <input type="number" min="1" step="1" formControlName="quantidade"></label>
+ <label>Justificativa (obrigatória para ajustes) <textarea maxlength="500" formControlName="justificativa"></textarea></label>
+ @if (movimento.invalid && movimento.touched) { <p role="alert">Informe uma quantidade inteira positiva e justificativa de até 500 caracteres.</p> }
+ <button [disabled]="ocupado() || movimento.invalid">Registrar movimentação</button>
+ </form>
+ }
+ <h3>Extrato cronológico</h3><p>Datas exibidas no fuso deste navegador.</p><button [disabled]="ocupado()" (click)="extrato()">Atualizar extrato</button>
+ @if (historico(); as h) {
+ <div class="tabela"><table><thead><tr><th>Data</th><th>Tipo</th><th>Quantidade</th><th>Saldo anterior</th><th>Saldo posterior</th><th>Responsável</th><th>Justificativa</th></tr></thead><tbody>
+ @for (m of h.content; track m.id) { <tr><td>{{ m.data | date:'dd/MM/yyyy HH:mm:ss' }}</td><td>{{ tipos[m.tipo] }}</td><td>{{ m.quantidade }}</td><td>{{ m.saldoAnterior }}</td><td>{{ m.saldoPosterior }}</td><td>{{ m.responsavel }}</td><td>{{ m.justificativa }}</td></tr> } @empty { <tr><td colspan="7">Nenhuma movimentação registrada.</td></tr> }
+ </tbody></table></div>
+ <nav aria-label="Páginas do extrato"><button [disabled]="ocupado() || h.number === 0" (click)="extrato(h.number - 1)">Anterior</button><span>Página {{ h.number + 1 }}</span><button [disabled]="ocupado() || h.number + 1 >= h.totalPages" (click)="extrato(h.number + 1)">Próxima</button></nav>
+ }
+ </section>
+}

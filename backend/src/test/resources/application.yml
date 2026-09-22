@@ -1,0 +1,27 @@
+security:
+  jwt:
+    secret: ""
+    test-mode: true
+    expiration: PT1H
+
+spring:
+  application:
+    name: management
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5434/restaurant_test}
+    username: ${TEST_DB_USERNAME:restaurant_test_user}
+    password: ${TEST_DB_PASSWORD:restaurant_test_password}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  security:
+    cors:
+      allowed-origins: http://localhost:4200
+  bootstrap-admin:
+    enabled: false

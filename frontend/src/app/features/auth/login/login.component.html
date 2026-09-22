@@ -1,0 +1,28 @@
+<main class="login-page">
+  <section class="login-card" aria-labelledby="login-title">
+    <h1 id="login-title">Acessar o sistema</h1>
+    <p>Informe suas credenciais para continuar.</p>
+    <form [formGroup]="formulario" (ngSubmit)="entrar()" novalidate>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" formControlName="email" autocomplete="username" />
+      @if (formulario.controls.email.touched && formulario.controls.email.hasError('required')) {
+        <small class="erro">Informe o e-mail.</small>
+      } @else if (formulario.controls.email.touched && formulario.controls.email.hasError('email')) {
+        <small class="erro">Informe um e-mail válido.</small>
+      }
+      @if (formulario.controls.email.touched && formulario.controls.email.hasError('maxlength')) {
+        <small class="erro">Use até 150 caracteres no e-mail.</small>
+      }
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" formControlName="senha" autocomplete="current-password" />
+      @if (formulario.controls.senha.touched && formulario.controls.senha.hasError('required')) {
+        <small class="erro">Informe a senha.</small>
+      }
+      @if (formulario.controls.senha.touched && formulario.controls.senha.hasError('maxlength')) {
+        <small class="erro">A senha excede o limite de 72 bytes.</small>
+      }
+      @if (mensagemErro) { <p class="erro" role="alert">{{ mensagemErro }}</p> }
+      <button type="submit" [disabled]="enviando">{{ enviando ? 'Entrando...' : 'Entrar' }}</button>
+    </form>
+  </section>
+</main>

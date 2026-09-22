@@ -1,0 +1,48 @@
+# Sprint 4 — US04: controle de estoque
+
+Implementado: posição de estoque, mínimo por produto, entrada, saída, ajuste e extrato. Acesso em **/admin/estoque**, pelo menu Estoque da administração, para ROLE_ADMIN e ROLE_GERENTE. Caixa e balança não têm acesso nesta sprint.
+
+## Regras e decisões
+
+- Quantidades inteiras de unidades, entre 1 e 2.147.483.647. Saldo e mínimo começam em zero; mínimo aceita zero. Produtos existentes devem receber uma movimentação inicial após conferência física.
+- ENTRADA e SAIDA adicionam/retiram a quantidade informada. AJUSTE_ENTRADA e AJUSTE_SAIDA corrigem diferenças adicionando/retirando uma quantidade positiva, com justificativa obrigatória. O ajuste **não substitui o saldo por um valor absoluto**.
+- Nenhum tipo permite saldo negativo. Não foi criada exceção administrativa para essa regra.
+- Apenas produtos ativos podem ser movimentados ou ter seu mínimo alterado. Produtos inativos continuam disponíveis para consulta de posição e histórico.
+- Baixo estoque significa saldo estritamente menor que o mínimo; saldo igual ao mínimo não recebe alerta.
+- O backend identifica o responsável pela sessão autenticada e atribui o instante UTC pelo Clock injetado. Não aceita usuário ou data escolhidos pelo cliente. Datas são persistidas com precisão de microssegundos; a tela usa o fuso do navegador.
+- Bloqueio pessimista no produto serializa movimentações, configuração de mínimo e alterações cadastrais. Atualização de saldo e histórico pertencem à mesma transação.
+- Cada movimento recebe uma chave UUID única. Repetir a mesma chave, produto, usuário e conteúdo retorna a operação original sem movimentar novamente. Reutilizar a chave com outro conteúdo resulta em conflito. A tela mantém a chave para nova tentativa do mesmo conteúdo após falha, enquanto o componente permanecer aberto.
+- As respostas usam DTOs. O histórico inclui tipo, quantidade, justificativa, responsável e saldos anterior/posterior, ordenado por data crescente e ID como desempate.
+- Migration V11: campos em tb_produto, tabela tb_movimentacao_estoque, FKs de produto/usuário, chave única, checks de saldo/quantidade/tipo e índice por produto/data/ID. Migrations anteriores permanecem intactas.
+
+## API
+
+| Método | Rota | Dados |
+| --- | --- | --- |
+| GET | /api/v1/estoque | filtro (nome/código), ativo opcional, baixo=false, page=0, size=20 |
+| GET | /api/v1/estoque/{id}/extrato | page=0, size=20 |
+| PUT | /api/v1/estoque/{id}/minimo | {"estoqueMinimo":5} |
+| POST | /api/v1/estoque/{id}/movimentacoes | {"chave":"UUID","tipo":"ENTRADA","quantidade":10,"justificativa":"Recebimento"} |
+
+Paginação aceita até 100 registros. POST retorna 200 tanto na criação quanto na repetição idempotente. Erros: 400 entrada inválida, 401 sem autenticação, 403 perfil sem acesso, 404 produto inexistente, 409 regra de estoque/conflito, 500 falha de persistência. Saldo insuficiente retorna mensagem compreensível no campo mensagem.
+
+## Demonstração para a equipe
+
+1. Acessar como administrador ou gerente e abrir Estoque. Usar um produto ativo de demonstração com saldo zero.
+2. Definir mínimo 5: conferir destaque textual e visual de estoque baixo e filtro correspondente.
+3. Registrar entrada de 10: saldo 10, sem alerta; abrir extrato e conferir responsável, instante, quantidade e saldos 0 → 10.
+4. Registrar saída de 3: saldo 7. Tentar saída de 8: operação recusada, saldo e histórico preservados. Repetir pela API para demonstrar validação definitiva no servidor.
+5. Registrar ajuste de retirada de 3 com justificativa: saldo 4 e alerta. Registrar ajuste de entrada de 1: saldo 5, sem alerta.
+6. Repetir um POST com a mesma chave e conteúdo: apenas um registro e uma alteração de saldo.
+7. Autenticar como caixa/balança e tentar acesso direto: interface e API devem recusar.
+8. Apresentar os testes automatizados de concorrência e falha na gravação do histórico: uma das duas saídas concorrentes é recusada; falha de persistência desfaz o saldo.
+
+A apresentação e o aceite pela equipe são etapas humanas ainda pendentes. Não há integração automática de baixa por venda nesta sprint.
+
+## Verificações
+
+As suítes novas são EstoqueServiceIntegrationTests, EstoqueControllerIntegrationTests, estoque.component.spec.ts, estoque.service.spec.ts e estoque.routes.spec.ts. Incluem sucesso/falha dos tipos, ajuste sem justificativa, quantidade inválida, produto inativo, limite de saldo, idempotência, filtros, autorização, concorrência e rollback real no PostgreSQL de testes.
+
+Comandos: docker compose up -d postgres postgres-test; backend/./mvnw.cmd test; frontend/npm test -- --watch=false; frontend/npm run build. A migration V11 também foi aplicada pelo Flyway ao iniciar o backend no PostgreSQL local de desenvolvimento (porta 5433), mantendo ddl-auto=validate e bootstrap administrativo desativado. Smoke HTTP: health 200; estoque sem autenticação 401. O processo temporário de verificação foi encerrado; containers já existentes foram preservados.
+
+Resultado em 22/09/2026: **134 testes backend e 134 testes frontend aprovados**, sem falhas ou testes ignorados. Build Angular de produção aprovado. Cobertura global frontend: 94,16% de statements, 92,75% de branches, 90,5% de funções e 95,22% de linhas. Nenhum teste anterior foi alterado. A revisão de diff não apontou erros de whitespace.

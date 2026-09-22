@@ -1,0 +1,12 @@
+:host { display: block; min-height: 100dvh; background: #f3f4f6; }
+.login-page { min-height: 100dvh; display: grid; place-items: center; padding: 1rem; }
+.login-card { width: min(100%, 25rem); padding: 2rem; border-radius: .75rem; background: white; box-shadow: 0 .5rem 2rem rgb(0 0 0 / 10%); }
+h1 { margin: 0 0 .5rem; }
+p { color: #4b5563; }
+form { display: grid; gap: .65rem; margin-top: 1.5rem; }
+label { margin-top: .4rem; font-weight: 600; }
+input { padding: .75rem; border: 1px solid #9ca3af; border-radius: .4rem; font: inherit; }
+input:focus { outline: 2px solid #2563eb; outline-offset: 1px; }
+button { margin-top: .8rem; padding: .8rem; border: 0; border-radius: .4rem; background: #1d4ed8; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+button:disabled { cursor: wait; opacity: .65; }
+.erro { color: #b91c1c; }

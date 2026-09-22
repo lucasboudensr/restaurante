@@ -1,0 +1,51 @@
+<div class="cabecalho">
+  <div><h1>Produtos</h1><p class="descricao">Gerencie os produtos vendidos no restaurante.</p></div>
+  <a class="botao primario" routerLink="/admin/produtos/novo">+ Novo produto</a>
+</div>
+@if (toast()) { <div class="toast" role="status">{{ toast() }}</div> }
+<section class="card" aria-label="Gerenciamento de produtos">
+  <form class="filtros" [formGroup]="formulario" (ngSubmit)="filtrar()" novalidate>
+    <div class="busca"><label for="filtro">Buscar produto</label>
+      <input id="filtro" type="search" formControlName="filtro" placeholder="Nome ou código de barras" maxlength="150" />
+    </div>
+    <div><label for="categoriaId">Categoria</label><select id="categoriaId" formControlName="categoriaId">
+      <option [ngValue]="0">Todas</option>
+      @for (categoria of categorias(); track categoria.id) { <option [ngValue]="categoria.id">{{ categoria.nome }}</option> }
+    </select></div>
+    <div><label for="tamanho">Por página</label><select id="tamanho" formControlName="size">
+      <option [ngValue]="10">10</option><option [ngValue]="20">20</option><option [ngValue]="50">50</option>
+    </select></div>
+    <div class="acoes"><button class="primario" type="submit" [disabled]="inativandoId() !== null">Filtrar</button>
+      <button type="button" (click)="limpar()" [disabled]="inativandoId() !== null">Limpar</button></div>
+  </form>
+  @if (mensagemCategoriasErro()) {
+    <div class="aviso erro" role="alert">{{ mensagemCategoriasErro() }}
+      <button type="button" (click)="tentarCategoriasNovamente()" [disabled]="carregandoCategorias()">Tentar carregar categorias</button>
+    </div>
+  }
+  @if (formulario.controls.filtro.touched && formulario.controls.filtro.invalid) {
+    <p class="erro" role="alert">Use até 150 caracteres na busca.</p>
+  }
+  @if (mensagemErro()) { <div class="aviso erro" role="alert">{{ mensagemErro() }}
+    @if (!pagina()) { <button type="button" (click)="tentarNovamente()">Tentar novamente</button> }</div> }
+  @if (mensagemSucesso()) { <p class="aviso sucesso" role="status">{{ mensagemSucesso() }}</p> }
+  @if (carregando()) { <p class="estado" role="status">Carregando produtos…</p> }
+  @if (pagina(); as dados) {
+    <div class="tabela" [attr.aria-busy]="carregando()"><table>
+      <caption class="sr-only">Produtos cadastrados</caption>
+      <thead><tr><th scope="col">Produto</th><th scope="col">Categoria</th><th scope="col">Preço</th><th scope="col">Status</th><th scope="col">Ações</th></tr></thead>
+      <tbody>@for (produto of dados.content; track produto.id) {
+        <tr><td><strong>{{ produto.nome }}</strong><span class="codigo">{{ produto.codigoBarras }}</span></td>
+          <td>{{ produto.categoria.nome }}</td><td>{{ produto.preco | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+          <td><span class="badge" [class.ativo]="produto.ativo" [class.inativo]="!produto.ativo">{{ produto.ativo ? 'Ativo' : 'Inativo' }}</span></td>
+          <td><div class="acoes"><a [routerLink]="['/admin/produtos', produto.id, 'editar']">Editar</a>
+            @if (produto.ativo) { <button type="button" class="status" (click)="inativar(produto)" [disabled]="inativandoId() !== null">{{ inativandoId() === produto.id ? 'Salvando…' : 'Inativar' }}</button> }
+          </div></td></tr>
+      } @empty { <tr><td colspan="5" class="estado">Nenhum produto encontrado.</td></tr> }</tbody>
+    </table></div>
+    <nav class="paginacao" aria-label="Paginação de produtos"><span>{{ dados.totalElements }} produto(s) · Página {{ dados.totalPages === 0 ? 0 : dados.number + 1 }} de {{ dados.totalPages }}</span>
+      <div class="acoes"><button type="button" (click)="mudarPagina(dados.number - 1)" [disabled]="dados.number === 0 || carregando() || inativandoId() !== null">Anterior</button>
+        <button type="button" (click)="mudarPagina(dados.number + 1)" [disabled]="dados.number + 1 >= dados.totalPages || carregando() || inativandoId() !== null">Próxima</button></div>
+    </nav>
+  }
+</section>

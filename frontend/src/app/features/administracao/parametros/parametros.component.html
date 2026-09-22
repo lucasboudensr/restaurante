@@ -1,0 +1,32 @@
+<div class="cabecalho"><div><h1>Parâmetros</h1><p class="descricao">Mantenha o preço padrão da refeição atualizado.</p></div></div>
+@if (mensagemErro()) {
+  <div class="aviso erro" role="alert">{{ mensagemErro() }}
+    @if (!preco() && !carregando()) { <button type="button" (click)="carregar()">Tentar novamente</button> }
+  </div>
+}
+@if (carregando()) { <p class="estado" role="status">Carregando preço…</p> }
+@if (preco(); as atual) {
+  <section class="card" aria-labelledby="titulo-preco">
+    <div class="card-titulo"><span class="icone" aria-hidden="true">R$</span><div><h2 id="titulo-preco">Preço do quilo da refeição</h2><p class="ajuda">Valor padrão do restaurante</p></div></div>
+    <p class="preco-atual"><span>Preço atual</span><strong>R$ {{ formatarMoeda(atual.valor) }}</strong><small>por kg</small></p>
+    <form [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+      <label for="preco">Preço por kg</label>
+      <div class="moeda"><span aria-hidden="true">R$</span>
+        <input id="preco" type="text" inputmode="numeric" formControlName="valor" (input)="aplicarMascara($event)"
+          (focus)="selecionar($event)" [readOnly]="salvando()" autocomplete="off" aria-describedby="ajuda-preco erro-preco"
+          [attr.aria-invalid]="formulario.controls.valor.touched && formulario.controls.valor.invalid" />
+      </div>
+      <p id="ajuda-preco" class="ajuda">Informe um valor entre R$ 0,01 e R$ 99.999.999,99.</p>
+      <small id="erro-preco" class="erro">@if (formulario.controls.valor.touched && formulario.controls.valor.invalid) {
+        Informe um preço válido, maior que zero e dentro do limite.
+      }</small>
+      <button type="submit" class="primario" [disabled]="salvando()">{{ salvando() ? 'Salvando…' : 'Salvar preço' }}</button>
+    </form>
+    @if (mensagemSucesso()) { <p class="aviso sucesso" role="status">{{ mensagemSucesso() }}</p> }
+    <div class="auditoria">
+      <h3>Última alteração</h3>
+      <p><time [attr.datetime]="atual.dataAtualizacao">{{ formatarData(atual.dataAtualizacao) }}</time> <span class="ajuda">(Brasília)</span></p>
+      <p class="responsavel">{{ responsavel() }}</p>
+    </div>
+  </section>
+}
