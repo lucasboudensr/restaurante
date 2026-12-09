@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { finalize, Subscription } from 'rxjs';
@@ -9,6 +9,7 @@ import { erroAdministracao } from '../administracao-error';
 import { dataBrasilia, decimalParaMoeda, mascararMoeda, moedaParaDecimal, precoValido } from './moeda';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-parametros',
   imports: [ReactiveFormsModule],
   templateUrl: './parametros.component.html',

@@ -1,0 +1,38 @@
+:host { display: block; }
+.conteudo { min-width: 0; outline: none; }
+.com-menu { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); min-height: 100dvh; }
+header {
+  position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; padding: 1.25rem .75rem .75rem;
+  overflow-y: auto; background: var(--beterraba-900); color: #fff; scrollbar-color: var(--beterraba-600) transparent; scrollbar-width: thin;
+}
+.marca { color: #fff; text-decoration: none; border-radius: var(--raio); }
+header .marca { padding: 0 .6rem; }
+.topo { display: none; }
+nav { flex: 1; padding: 1.25rem 0; }
+nav p { margin: 1.1rem .75rem .35rem; color: var(--beterraba-200); font-size: .8125rem; }
+.item {
+  display: flex; align-items: center; gap: .7rem; min-height: 2.4rem; padding: .4rem .75rem; margin-bottom: 2px; border-radius: var(--raio);
+  color: var(--beterraba-100); font-size: .9375rem; font-weight: 500; text-decoration: none;
+}
+.item:hover { background: var(--beterraba-800); color: #fff; }
+.item.selecionado { background: var(--beterraba-700); color: #fff; font-weight: 650; }
+.item.selecionado app-icone { color: var(--gema-400); }
+.sessao { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; padding-top: .75rem; border-top: 1px solid var(--beterraba-700); }
+.email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button, button:hover:not(:disabled) { border-color: var(--beterraba-600); background: transparent; color: #fff; }
+button:hover:not(:disabled) { background: var(--beterraba-800); }
+header :focus-visible, .topo :focus-visible { outline-color: var(--gema-400); }
+.pular { position: fixed; left: 1rem; top: -5rem; z-index: 40; padding: .8rem 1rem; border-radius: var(--raio); background: var(--inox-0); }
+.pular:focus { top: .75rem; }
+
+@media (max-width: 860px) {
+  .com-menu { display: block; }
+  .topo {
+    position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    height: 4rem; padding: 0 1rem; background: var(--beterraba-900);
+  }
+  header { display: none; position: fixed; inset: 4rem 0 0; z-index: 20; height: auto; padding-top: 0; }
+  header.aberto { display: flex; }
+  header .marca { display: none; }
+  .item { min-height: 2.75rem; }
+}

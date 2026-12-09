@@ -1,11 +1,13 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-area',
   imports: [RouterLink],
-  template: `<main class="area"><h1>{{ titulo }}</h1><p>Área autenticada.</p>
+  template: `<main class="pagina area"><h1>{{ titulo }}</h1><p>Área autenticada.</p>
+    <p><a routerLink="/inicio">Início — todas as funcionalidades</a></p>
     @if (mostrarUsuarios || mostrarParametros || mostrarProdutos) {
       <nav aria-label="Administração">
         @if (mostrarUsuarios) { <a routerLink="/admin/usuarios">Gerenciar usuários</a> }
@@ -13,8 +15,9 @@ import { AuthService } from '../../../core/services/auth.service';
         @if (mostrarProdutos) { <a routerLink="/admin/produtos">Gerenciar produtos</a> }
       </nav>
     }
+    <a routerLink="/comandas">Consultar comandas</a>
     <button type="button" (click)="sair()">Sair</button></main>`,
-  styles: [`.area { max-width: 70rem; margin: 0 auto; padding: 2rem; } button { cursor: pointer; padding: .6rem 1rem; }`]
+  styles: [`.area { display: grid; gap: 1rem; justify-items: start; } nav { display: flex; flex-wrap: wrap; gap: 1rem; }`]
 })
 export class AreaComponent {
   private readonly route = inject(ActivatedRoute);

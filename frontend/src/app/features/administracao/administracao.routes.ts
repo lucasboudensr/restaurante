@@ -8,6 +8,10 @@ export const administracaoRoutes: Routes = [{
   component: AdministracaoLayoutComponent,
   canActivateChild: [authGuard, roleGuard],
   children: [
+    { path: 'categorias', data: { perfis: ['ROLE_ADMIN', 'ROLE_GERENTE'] },
+      loadComponent: () => import('./categorias/categoria-list.component').then(c => c.CategoriaListComponent) },
+    { path: 'produtos/consultar-codigo', data: { perfis: ['ROLE_ADMIN', 'ROLE_GERENTE'] },
+      loadComponent: () => import('./produtos/produto-consulta.component').then(c => c.ProdutoConsultaComponent) },
     { path: 'estoque', data: { perfis: ['ROLE_ADMIN', 'ROLE_GERENTE'] },
       loadComponent: () => import('../estoque/estoque.component').then(c => c.EstoqueComponent) },
     { path: '', pathMatch: 'full', redirectTo: 'usuarios' },

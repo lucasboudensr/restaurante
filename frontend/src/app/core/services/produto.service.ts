@@ -23,6 +23,10 @@ export class ProdutoService {
     return this.http.get<Produto>(`${this.produtosUrl}/${id}`);
   }
 
+  buscarPorCodigoBarras(codigo: string) {
+    return this.http.get<Produto>(`${this.produtosUrl}/codigo-barras`, { params: { codigo } });
+  }
+
   criar(produto: ProdutoDados) {
     return this.http.post<Produto>(this.produtosUrl, produto);
   }

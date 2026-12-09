@@ -1,0 +1,34 @@
+<div class="moldura" [class.com-menu]="ativo()">
+  @if (ativo()) {
+    <a class="pular" href="#conteudo" (click)="pular($event, conteudo)">Pular para o conteúdo</a>
+    <div class="topo">
+      <a class="marca" routerLink="/inicio" aria-label="Restaurante Self-service, início"><app-marca /></a>
+      <button type="button" class="alternar" aria-controls="menu-principal" [attr.aria-expanded]="aberto()" (click)="aberto.set(!aberto())">
+        <app-icone [nome]="aberto() ? 'fechar' : 'menu'" /> Menu
+      </button>
+    </div>
+    <header id="menu-principal" [class.aberto]="aberto()" (keydown.escape)="aberto.set(false)">
+      <a class="marca" routerLink="/inicio" aria-label="Restaurante Self-service, início"><app-marca /></a>
+      <nav aria-label="Principal">
+        <a class="item" routerLink="/inicio" [class.selecionado]="atual() === '/inicio'" [attr.aria-current]="atual() === '/inicio' ? 'page' : null">
+          <app-icone nome="inicio" /> Início
+        </a>
+        @for (grupo of grupos(); track grupo.nome) {
+          <p>{{ grupo.nome }}</p>
+          @for (acesso of grupo.acessos; track acesso.rota) {
+            <a class="item" [routerLink]="acesso.rota" [class.selecionado]="atual() === acesso.rota" [attr.aria-current]="atual() === acesso.rota ? 'page' : null">
+              <app-icone [nome]="acesso.icone" /> {{ acesso.menu }}
+            </a>
+          }
+        }
+      </nav>
+      <div class="sessao">
+        <a class="item" routerLink="/minha-conta" [class.selecionado]="atual() === '/minha-conta'" [attr.aria-current]="atual() === '/minha-conta' ? 'page' : null">
+          <app-icone nome="sessao" /> <span class="email">{{ usuario()?.email || 'Minha sessão' }}</span>
+        </a>
+        <button type="button" (click)="sair.emit()">Sair</button>
+      </div>
+    </header>
+  }
+  <div #conteudo class="conteudo" tabindex="-1"><ng-content /></div>
+</div>

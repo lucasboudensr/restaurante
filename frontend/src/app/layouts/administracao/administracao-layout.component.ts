@@ -1,23 +1,21 @@
-import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Router, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { SessaoPainelService } from '../painel/sessao-painel.service';
+import { PainelLayoutComponent } from '../painel/painel-layout.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-administracao-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
-  templateUrl: './administracao-layout.component.html',
-  styleUrl: './administracao-layout.component.scss'
+  imports: [RouterOutlet, PainelLayoutComponent],
+  templateUrl: './administracao-layout.component.html'
 })
 export class AdministracaoLayoutComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  protected readonly mostrarUsuarios = this.possuiPerfil(['ROLE_ADMIN']);
-  protected readonly mostrarParametros = this.mostrarUsuarios;
-  protected readonly mostrarProdutos = this.possuiPerfil(['ROLE_ADMIN', 'ROLE_GERENTE']);
-
-  private possuiPerfil(perfis: Parameters<AuthService['possuiPerfil']>[0]): boolean {
-    return typeof this.auth.possuiPerfil === 'function' && this.auth.possuiPerfil(perfis);
-  }
+  private readonly sessao = inject(SessaoPainelService);
+  protected readonly grupos = this.sessao.grupos();
+  protected readonly usuario = this.sessao.usuario();
 
   protected sair(): void {
     this.auth.logout();

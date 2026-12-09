@@ -7,7 +7,7 @@ Este arquivo define as diretrizes obrigatórias para qualquer agente, desenvolve
 
 ## 1. Condições Gerais de Desenvolvimento
 
-- A stack atualmente fixada pelos manifests é **Java 25**, **Spring Boot 4.1**, **PostgreSQL 16**, **Angular 21**, **TypeScript 5.9**, Maven Wrapper e npm. Atualizações de versão ou introdução de frameworks, linguagens, bancos ou gerenciadores alternativos exigem aprovação explícita.
+- A stack atualmente fixada pelos manifests é **Java 25**, **Spring Boot 4.1**, **PostgreSQL 16**, **Angular 22**, **TypeScript 6.0**, Maven Wrapper e npm. Atualizações de versão ou introdução de frameworks, linguagens, bancos ou gerenciadores alternativos exigem aprovação explícita.
 - Toda alteração de schema do banco de dados deve ser feita exclusivamente via **migrations Flyway** (`db/migration`). É proibido alterar tabelas manualmente ou usar `ddl-auto: update/create`.
 - O backend deve manter a separação em camadas: `controller`, `service`, `repository`, `entity`, `dto`, `config`, `exception`.
 - O frontend deve manter a separação modular: `core`, `shared`, `features`, `layouts`.

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -10,6 +10,7 @@ import { mascararMoeda, moedaParaDecimal, precoValido } from '../parametros/moed
 import { textoObrigatorio } from '../../../core/validators/texto-obrigatorio';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-produto-form',
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './produto-form.component.html',
@@ -32,6 +33,7 @@ export class ProdutoFormComponent implements OnInit {
   protected readonly toast = signal('');
   private id = Number.NaN;
   private consulta?: Subscription;
+  private gravacao?: Subscription;
   private toastTimer?: ReturnType<typeof setTimeout>;
   protected readonly formulario = inject(FormBuilder).nonNullable.group({
     codigoBarras: ['', [textoObrigatorio, Validators.maxLength(50)]],
@@ -72,6 +74,8 @@ export class ProdutoFormComponent implements OnInit {
   }
 
   protected carregar(): void {
+    this.gravacao?.unsubscribe();
+    this.toast.set('');
     this.consulta?.unsubscribe();
     this.pronto.set(false);
     this.formulario.reset();
@@ -118,7 +122,7 @@ export class ProdutoFormComponent implements OnInit {
       categoriaId: valores.categoriaId
     };
     const requisicao = this.editando ? this.service.atualizar(this.id, dados) : this.service.criar(dados);
-    requisicao.pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.salvando.set(false))).subscribe({
+    this.gravacao = requisicao.pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.salvando.set(false))).subscribe({
       next: produto => {
         this.exibir(produto);
         const mensagem = this.editando ? 'Produto atualizado com sucesso.' : 'Produto criado com sucesso.';

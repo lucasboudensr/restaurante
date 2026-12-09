@@ -53,6 +53,29 @@ public class EstoqueService {
 
     @Transactional
     public MovimentacaoResponse movimentar(@NotNull @Positive Long id, @NotNull @Valid MovimentacaoRequest request) {
+        return movimentarInterno(id, request, false);
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('ADMIN', 'GERENTE', 'CAIXA')")
+    public MovimentacaoResponse vender(@NotNull @Positive Long id, @Positive int quantidade,
+            @NotNull java.util.UUID chave) {
+        return movimentarInterno(id, new MovimentacaoRequest(chave, TipoMovimentacao.SAIDA,
+            quantidade, "Venda de item unitário da comanda"), false);
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('ADMIN', 'GERENTE', 'CAIXA')")
+    public MovimentacaoResponse estornarVenda(@NotNull @Positive Long movimentoId) {
+        var venda = movimentos.findById(movimentoId).orElseThrow(RecursoNaoEncontradoException::new);
+        if (venda.getTipo() != TipoMovimentacao.SAIDA) throw new EstoqueException("Movimento não é uma venda.");
+        var chave = java.util.UUID.nameUUIDFromBytes(("estorno-venda:" + movimentoId)
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        return movimentarInterno(venda.getProduto().getId(), new MovimentacaoRequest(chave,
+            TipoMovimentacao.AJUSTE_ENTRADA, venda.getQuantidade(), "Estorno da venda " + movimentoId), true);
+    }
+
+    private MovimentacaoResponse movimentarInterno(Long id, MovimentacaoRequest request, boolean estorno) {
         Usuario usuario = usuarios.findByEmailIgnoreCase(SecurityContextHolder.getContext().getAuthentication().getName())
                 .filter(Usuario::isEnabled).orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
         Produto produto = produtos.buscarParaAtualizacao(id).orElseThrow(RecursoNaoEncontradoException::new);
@@ -66,7 +89,7 @@ public class EstoqueService {
                 throw new EstoqueException("Chave de operação já utilizada com outros dados.");
             return MovimentacaoResponse.de(m);
         }
-        validarAtivo(produto);
+        if (!estorno) validarAtivo(produto);
         if (request.tipo().ajuste() && justificativa.isBlank())
             throw new EstoqueException("Informe a justificativa do ajuste.");
         int anterior = produto.getSaldo();

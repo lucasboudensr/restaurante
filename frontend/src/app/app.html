@@ -1,1 +1,4 @@
-<router-outlet />
+<app-painel-layout [ativo]="painel() !== null" [grupos]="painel()?.grupos ?? []" [usuario]="painel()?.usuario ?? null" (sair)="sair()">
+  @if (publica()) { <div class="publica"><app-marca /></div> }
+  <router-outlet />
+</app-painel-layout>

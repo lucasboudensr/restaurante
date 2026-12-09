@@ -1,22 +1,3 @@
-<a class="pular" href="#conteudo-admin">Pular para o conteúdo</a>
-<header>
-  <a class="marca" routerLink="/dashboard">Restaurante <span>Self-service</span></a>
-  <div class="sessao"><span>Administração</span><button type="button" (click)="sair()">Sair</button></div>
-</header>
-<div class="estrutura">
-  <nav aria-label="Administração">
-    <p>GESTÃO DO RESTAURANTE</p>
-    @if (mostrarUsuarios) {
-      <a routerLink="/admin/usuarios" routerLinkActive="selecionado" ariaCurrentWhenActive="page">Usuários</a>
-    }
-    @if (mostrarParametros) {
-      <a routerLink="/admin/parametros" routerLinkActive="selecionado" ariaCurrentWhenActive="page">Parâmetros</a>
-    }
-    @if (mostrarProdutos) {
-      <a routerLink="/admin/estoque" routerLinkActive="selecionado" ariaCurrentWhenActive="page">Estoque</a>
-      <a routerLink="/admin/produtos" routerLinkActive="selecionado" ariaCurrentWhenActive="page">Produtos</a>
-    }
-    <a class="voltar" routerLink="/dashboard">Voltar ao início</a>
-  </nav>
-  <main id="conteudo-admin" tabindex="-1"><router-outlet /></main>
-</div>
+<app-painel-layout [grupos]="grupos" [usuario]="usuario" (sair)="sair()">
+  <main class="pagina"><router-outlet /></main>
+</app-painel-layout>

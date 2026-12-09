@@ -1,0 +1,38 @@
+<main class="pagina">
+  <div class="cabecalho">
+    <div><h1>Gestão das comandas</h1>
+      <p class="descricao">Consulte as comandas de 1 a 100. Comandas em uso não podem ser bloqueadas.</p></div>
+    <button type="button" (click)="atualizar()" [disabled]="carregando()">Atualizar painel</button>
+  </div>
+  <section class="filtros" aria-label="Busca e filtros">
+    <label>Buscar número <input type="search" inputmode="numeric" maxlength="3" [ngModel]="busca()" (ngModelChange)="busca.set($event)" /></label>
+    <label>Status <select [ngModel]="filtro()" (ngModelChange)="filtro.set($event)">
+      <option value="">Todos</option><option value="LIVRE">Livre</option>
+      <option value="EM_USO">Em uso</option><option value="BLOQUEADA">Bloqueada</option>
+    </select></label>
+  </section>
+  @if (erro()) { <p class="aviso erro" role="alert">{{ erro() }}</p> }
+  <p class="situacao" role="status">{{ carregando() ? 'Carregando…' : aviso() }}</p>
+  <section class="grade" aria-label="Comandas" [attr.aria-busy]="carregando()">
+    @for (comanda of visiveis(); track comanda.id) {
+      <article [class]="comanda.status">
+        <div class="topo"><h2><span>Comanda</span> {{ comanda.numero }}</h2><p class="badge" [class]="comanda.status">{{ rotulos[comanda.status] }}</p></div>
+        <div class="atalhos">
+          <a [routerLink]="['/comandas', comanda.numero, 'extrato']">Consultar extrato</a>
+          @if (comanda.status !== 'BLOQUEADA') {
+            <a routerLink="/pesagem" [queryParams]="{ numero: comanda.numero }">Registrar pesagem</a>
+          }
+          <a [routerLink]="['/comandas', comanda.id, 'detalhes']">Detalhes da comanda</a>
+        </div>
+        @if (podeOperar && comanda.status !== 'EM_USO') {
+          <button type="button" class="pequeno" (click)="operar(comanda)" [disabled]="carregando()"
+            [attr.aria-label]="(comanda.status === 'LIVRE' ? 'Bloquear' : 'Desbloquear') + ' comanda ' + comanda.numero">
+            {{ comanda.status === 'LIVRE' ? 'Bloquear' : 'Desbloquear' }}
+          </button>
+        }
+      </article>
+    } @empty {
+      @if (!carregando() && !erro()) { <p class="card estado">Nenhuma comanda encontrada.</p> }
+    }
+  </section>
+</main>

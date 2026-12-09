@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { Perfil } from '../models/usuario.model';
 import { AuthService } from '../services/auth.service';
-import { catchError, map, of } from 'rxjs';
+import { catchError, defaultIfEmpty, map, of } from 'rxjs';
 
 export const roleGuard: CanActivateFn = (route) => {
   const authService = inject(AuthService);
@@ -12,6 +12,7 @@ export const roleGuard: CanActivateFn = (route) => {
     map((usuario) => perfis.some((perfil) => usuario.perfis.includes(perfil))
       ? true
       : router.createUrlTree([authService.obterRotaInicial(usuario.perfis)])),
-    catchError(() => of(router.createUrlTree(['/login'])))
+    catchError(() => of(router.createUrlTree(['/login']))),
+    defaultIfEmpty(router.createUrlTree(['/login']))
   );
 };

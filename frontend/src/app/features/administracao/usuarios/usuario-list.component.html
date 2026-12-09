@@ -36,7 +36,7 @@
               <td><span class="badge" [class.ativo]="usuario.ativo" [class.inativo]="!usuario.ativo">{{ usuario.ativo ? 'Ativo' : 'Inativo' }}</span></td>
               <td><div class="acoes">
                 <a [routerLink]="['/admin/usuarios', usuario.id, 'editar']" [attr.aria-label]="'Editar ' + usuario.nome">Editar</a>
-                <button type="button" class="status" (click)="alterarStatus(usuario)"
+                <button type="button" class="pequeno" (click)="alterarStatus(usuario)"
                   [disabled]="alterandoId() !== null || carregando()"
                   [attr.aria-label]="(usuario.ativo ? 'Inativar ' : 'Ativar ') + usuario.nome">
                   {{ alterandoId() === usuario.id ? 'Salvando…' : usuario.ativo ? 'Inativar' : 'Ativar' }}

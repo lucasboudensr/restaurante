@@ -1,0 +1,36 @@
+<main class="pagina">
+  <nav class="trilha" aria-label="Atalhos">
+    <a routerLink="/inicio">Início</a>
+    <a routerLink="/comandas">Consultar comandas</a>
+    @if (valido(numero) && !enviando() && !pendente()) {
+      <a [routerLink]="['/comandas', numero, 'extrato']">Consultar extrato desta comanda</a>
+    }
+  </nav>
+  <div class="cabecalho"><h1>Estação de pesagem</h1>
+    <button type="button" (click)="sair()" [disabled]="enviando() || !!pendente()">Sair</button></div>
+  @if (erro()) { <p class="aviso erro" role="alert">{{ erro() }}</p> }
+  @if (confirmacao()) { <p class="aviso sucesso" role="status">{{ confirmacao() }}</p> }
+  <form (ngSubmit)="confirmar()">
+    <div class="card campos">
+      <label for="numero">Número da comanda</label>
+      <input #campoComanda id="numero" name="numero" type="number" inputmode="numeric" min="1" max="2147483647" step="1" required
+        [(ngModel)]="numero" [readOnly]="enviando() || !!pendente()" (keydown.enter)="$event.preventDefault(); focarPeso()">
+      <label for="peso">Peso em gramas</label>
+      <input #campoPeso id="peso" name="peso" type="number" inputmode="numeric" min="1" max="2147483647" step="1" required
+        [(ngModel)]="peso" [readOnly]="enviando() || !!pendente()">
+      <div class="acoes">
+        <button type="submit" class="primario" [disabled]="enviando() || (!pendente() && (!valido(numero) || !valido(peso) || !preco()))">
+          {{ enviando() ? 'Registrando…' : pendente() ? 'Verificar / reenviar lançamento' : 'Confirmar pesagem' }}
+        </button>
+        <button type="button" (click)="limpar()" [disabled]="enviando() || !!pendente()">Limpar peso</button>
+      </div>
+      <p class="ajuda"><kbd>Enter</kbd> confirmar · <kbd>F2</kbd> comanda · <kbd>Esc</kbd> limpar peso</p>
+    </div>
+    <div class="visor">
+      <output aria-live="polite" for="peso"><span>Prévia</span> R$ {{ previa() }}</output>
+      <p>Preço vigente por kg: <strong>{{ preco() ? 'R$ ' + preco().replace('.', ',') : 'Indisponível' }}</strong></p>
+      <p class="nota">O valor confirmado usa o preço vigente no momento do registro.</p>
+      @if (!preco()) { <button type="button" (click)="carregarPreco()" [disabled]="carregandoPreco()">Atualizar preço</button> }
+    </div>
+  </form>
+</main>

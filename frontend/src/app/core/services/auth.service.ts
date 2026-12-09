@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { filter, Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { LoginRequest } from '../models/login-request.model';
 import { LoginResponse } from '../models/login-response.model';
@@ -43,10 +43,10 @@ export class AuthService {
 
   validarSessao(): Observable<Usuario> {
     const token = this.obterToken();
-    return this.http.get<Usuario>(environment.apiUrl + '/auth/me').pipe(tap(usuario => {
-      // Uma resposta antiga não pode substituir a sessão de um novo login.
-      if (token === this.obterToken()) this.usuarioValidado = usuario;
-    }));
+    return this.http.get<Usuario>(environment.apiUrl + '/auth/me').pipe(
+      filter(() => token === this.obterToken()),
+      tap(usuario => { this.usuarioValidado = usuario; })
+    );
   }
 
   estaAutenticado(): boolean {

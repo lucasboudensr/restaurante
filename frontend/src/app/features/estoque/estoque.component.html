@@ -1,41 +1,47 @@
-<h1>Controle de estoque</h1>
-<p>Quantidades em unidades. Ajustes corrigem o saldo sem permitir estoque negativo.</p>
-@if (erro()) { <p role="alert">{{ erro() }}</p> }
-@if (sucesso()) { <p role="status">{{ sucesso() }}</p> }
-@if (ocupado()) { <p role="status">Processando…</p> }
-<form [formGroup]="filtros" (ngSubmit)="carregar()">
- <label>Nome ou código de barras <input formControlName="filtro" maxlength="150"></label>
+<div class="cabecalho"><div><h1>Controle de estoque</h1>
+ <p class="descricao">Quantidades em unidades. Ajustes corrigem o saldo sem permitir estoque negativo.</p></div></div>
+@if (erro()) { <p class="aviso erro" role="alert">{{ erro() }}</p> }
+@if (sucesso()) { <p class="aviso sucesso" role="status">{{ sucesso() }}</p> }
+@if (ocupado()) { <p class="processando" role="status">Processando…</p> }
+<div class="card">
+<form class="filtros" [formGroup]="filtros" (ngSubmit)="carregar()">
+ <label class="busca">Nome ou código de barras <input formControlName="filtro" maxlength="150"></label>
  <label>Situação <select formControlName="ativo"><option value="">Todos</option><option value="true">Ativos</option><option value="false">Inativos</option></select></label>
- <label><input type="checkbox" formControlName="baixo"> Somente abaixo do mínimo</label>
- <button [disabled]="ocupado() || filtros.invalid">Consultar</button>
+ <label class="marcar"><input type="checkbox" formControlName="baixo"> Somente abaixo do mínimo</label>
+ <button class="primario" [disabled]="ocupado() || filtros.invalid">Consultar</button>
 </form>
 @if (pagina(); as p) {
- <div class="tabela"><table><thead><tr><th>Produto</th><th>Código</th><th>Saldo</th><th>Mínimo</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
+ <div class="tabela"><table><thead><tr><th>Produto</th><th>Código</th><th class="numero">Saldo</th><th class="numero">Mínimo</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
  @for (item of p.content; track item.produtoId) {
-  <tr [class.baixo]="item.baixoEstoque"><td>{{ item.nome }}</td><td>{{ item.codigoBarras }}</td><td>{{ item.saldo }}</td><td>{{ item.estoqueMinimo }}</td><td>{{ item.ativo ? 'Ativo' : 'Inativo' }} @if (item.baixoEstoque) { <strong>Estoque baixo</strong> }</td><td><button type="button" [disabled]="ocupado()" (click)="selecionar(item)">Detalhes / extrato</button></td></tr>
- } @empty { <tr><td colspan="6">Nenhum produto encontrado.</td></tr> }
+  <tr [class.baixo]="item.baixoEstoque" [class.selecionado]="selecionado()?.produtoId === item.produtoId"><td class="nome">{{ item.nome }}</td><td>{{ item.codigoBarras }}</td><td class="numero saldo">{{ item.saldo }}</td><td class="numero">{{ item.estoqueMinimo }}</td><td><div class="situacao"><span class="badge" [class.ativo]="item.ativo">{{ item.ativo ? 'Ativo' : 'Inativo' }}</span> @if (item.baixoEstoque) { <strong class="badge alerta">Estoque baixo</strong> }</div></td><td><button type="button" class="pequeno" [disabled]="ocupado()" (click)="selecionar(item)">Detalhes / extrato</button></td></tr>
+ } @empty { <tr><td colspan="6" class="estado">Nenhum produto encontrado.</td></tr> }
  </tbody></table></div>
- <nav aria-label="Páginas de estoque"><button [disabled]="ocupado() || p.number === 0" (click)="carregar(p.number - 1)">Anterior</button><span>Página {{ p.number + 1 }} — {{ p.totalElements }} produtos</span><button [disabled]="ocupado() || p.number + 1 >= p.totalPages" (click)="carregar(p.number + 1)">Próxima</button></nav>
+ <nav class="paginacao" aria-label="Páginas de estoque"><span>Página {{ p.number + 1 }} — {{ p.totalElements }} produtos</span><div class="acoes"><button [disabled]="ocupado() || p.number === 0" (click)="mudarPagina(p.number - 1)">Anterior</button><button [disabled]="ocupado() || p.number + 1 >= p.totalPages" (click)="mudarPagina(p.number + 1)">Próxima</button></div></nav>
 }
+</div>
 @if (selecionado(); as produto) {
- <section aria-label="Detalhes do produto"><h2>{{ produto.nome }} — saldo {{ produto.saldo }}</h2>
+ <section class="card detalhes" aria-label="Detalhes do produto"><h2>{{ produto.nome }} — saldo {{ produto.saldo }}</h2>
  @if (produto.ativo) {
- <form [formGroup]="minimo" (ngSubmit)="salvarMinimo()"><label>Estoque mínimo <input type="number" min="0" step="1" formControlName="valor"></label><button [disabled]="ocupado() || minimo.invalid">Salvar mínimo</button></form>
- <h3>Nova movimentação</h3>
+ <div class="operacoes">
+ <form [formGroup]="minimo" (ngSubmit)="salvarMinimo()"><h3>Alerta de reposição</h3><label>Estoque mínimo <input type="number" min="0" step="1" formControlName="valor"></label><button [disabled]="ocupado() || minimo.invalid">Salvar mínimo</button></form>
  <form [formGroup]="movimento" (ngSubmit)="registrar()">
+ <h3>Nova movimentação</h3>
+ <div class="dupla">
  <label>Tipo <select formControlName="tipo"><option value="ENTRADA">Entrada</option><option value="SAIDA">Saída</option><option value="AJUSTE_ENTRADA">Ajuste: adicionar</option><option value="AJUSTE_SAIDA">Ajuste: retirar</option></select></label>
  <label>Quantidade (unidades inteiras) <input type="number" min="1" step="1" formControlName="quantidade"></label>
+ </div>
  <label>Justificativa (obrigatória para ajustes) <textarea maxlength="500" formControlName="justificativa"></textarea></label>
- @if (movimento.invalid && movimento.touched) { <p role="alert">Informe uma quantidade inteira positiva e justificativa de até 500 caracteres.</p> }
- <button [disabled]="ocupado() || movimento.invalid">Registrar movimentação</button>
+ @if (movimento.invalid && movimento.touched) { <p class="erro" role="alert">Informe uma quantidade inteira positiva e justificativa de até 500 caracteres.</p> }
+ <button class="primario" [disabled]="ocupado() || movimento.invalid">Registrar movimentação</button>
  </form>
+ </div>
  }
- <h3>Extrato cronológico</h3><p>Datas exibidas no fuso deste navegador.</p><button [disabled]="ocupado()" (click)="extrato()">Atualizar extrato</button>
+ <div class="cabecalho extrato"><div><h3>Extrato cronológico</h3><p class="ajuda">Datas no horário de Brasília.</p></div><button class="pequeno" [disabled]="ocupado()" (click)="extrato()">Atualizar extrato</button></div>
  @if (historico(); as h) {
- <div class="tabela"><table><thead><tr><th>Data</th><th>Tipo</th><th>Quantidade</th><th>Saldo anterior</th><th>Saldo posterior</th><th>Responsável</th><th>Justificativa</th></tr></thead><tbody>
- @for (m of h.content; track m.id) { <tr><td>{{ m.data | date:'dd/MM/yyyy HH:mm:ss' }}</td><td>{{ tipos[m.tipo] }}</td><td>{{ m.quantidade }}</td><td>{{ m.saldoAnterior }}</td><td>{{ m.saldoPosterior }}</td><td>{{ m.responsavel }}</td><td>{{ m.justificativa }}</td></tr> } @empty { <tr><td colspan="7">Nenhuma movimentação registrada.</td></tr> }
+ <div class="tabela"><table><thead><tr><th>Data</th><th>Tipo</th><th class="numero">Quantidade</th><th class="numero">Saldo anterior</th><th class="numero">Saldo posterior</th><th>Responsável</th><th>Justificativa</th></tr></thead><tbody>
+ @for (m of h.content; track m.id) { <tr><td>{{ m.data | date:'dd/MM/yyyy HH:mm:ss':'-0300' }}</td><td>{{ tipos[m.tipo] }}</td><td class="numero">{{ m.quantidade }}</td><td class="numero">{{ m.saldoAnterior }}</td><td class="numero">{{ m.saldoPosterior }}</td><td>{{ m.responsavel }}</td><td>{{ m.justificativa }}</td></tr> } @empty { <tr><td colspan="7" class="estado">Nenhuma movimentação registrada.</td></tr> }
  </tbody></table></div>
- <nav aria-label="Páginas do extrato"><button [disabled]="ocupado() || h.number === 0" (click)="extrato(h.number - 1)">Anterior</button><span>Página {{ h.number + 1 }}</span><button [disabled]="ocupado() || h.number + 1 >= h.totalPages" (click)="extrato(h.number + 1)">Próxima</button></nav>
+ <nav class="paginacao" aria-label="Páginas do extrato"><span>Página {{ h.number + 1 }}</span><div class="acoes"><button [disabled]="ocupado() || h.number === 0" (click)="extrato(h.number - 1)">Anterior</button><button [disabled]="ocupado() || h.number + 1 >= h.totalPages" (click)="extrato(h.number + 1)">Próxima</button></div></nav>
  }
  </section>
 }

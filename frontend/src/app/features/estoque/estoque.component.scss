@@ -1,1 +1,14 @@
-form, nav { display: flex; gap: 1rem; flex-wrap: wrap; align-items: end; margin: 1.5rem 0; } label { display: grid; gap: .4rem; } input, select, textarea, button { padding: .65rem; } .tabela { overflow-x: auto; } table { width: 100%; border-collapse: collapse; } th, td { padding: .75rem; text-align: left; border-bottom: 1px solid #ccc; } .baixo { background: #fff2ce; color: #563b00; } strong { display: block; } section { margin-top: 2rem; border-top: 2px solid #ccc; } [role=alert] { color: #a61b1b; }
+.processando { margin-bottom: 1rem; color: var(--inox-600); }
+.marcar { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; }
+.nome { min-width: 10rem; font-weight: 600; }
+.saldo { font-weight: 650; }
+.situacao { display: flex; flex-wrap: wrap; gap: .35rem; }
+.baixo .saldo { color: var(--gema-700); }
+.selecionado { background: var(--beterraba-50); }
+.detalhes { margin-top: 1rem; }
+.operacoes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem 2.5rem; margin-top: 1.5rem; }
+.operacoes form { display: grid; gap: 1rem; align-content: start; justify-items: start; }
+.operacoes label, .dupla { width: 100%; }
+.dupla { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+.extrato { margin: 2rem 0 1rem; padding-top: 1.5rem; border-top: 1px solid var(--inox-200); }
+@media (max-width: 760px) { .operacoes { grid-template-columns: 1fr; gap: 2rem; } }

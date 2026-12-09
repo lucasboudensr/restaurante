@@ -1,0 +1,14 @@
+// Estação usada em pé e à distância: campos, valor e ação principal são maiores que no restante do sistema.
+form { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1rem; }
+.campos { display: grid; gap: .5rem; }
+label { font-size: 1rem; }
+input:not([type=checkbox]) { min-height: 4.25rem; margin-bottom: .75rem; font-size: 2rem; font-weight: 680; font-variant-numeric: tabular-nums; }
+.acoes button { min-height: 3.5rem; font-size: 1.1rem; }
+.acoes .primario { flex: 1 1 14rem; }
+.ajuda { margin-top: .5rem; }
+.visor { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: .75rem; padding: clamp(1.25rem, 3vw, 2.25rem); border-radius: var(--raio-grande); background: var(--beterraba-900); color: #fff; }
+output { color: var(--gema-400); font-size: clamp(2.5rem, 4.6vw, 4rem); font-weight: 740; font-stretch: 100%; font-variant-numeric: tabular-nums; line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
+output span { display: block; margin-bottom: .5rem; color: #fff; font-size: 1rem; font-weight: 500; letter-spacing: 0; }
+.nota { color: var(--beterraba-200); font-size: .875rem; }
+.aviso { font-size: 1.1rem; }
+@media (max-width: 1000px) { form { grid-template-columns: 1fr; } }

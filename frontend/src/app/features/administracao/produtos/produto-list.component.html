@@ -2,6 +2,8 @@
   <div><h1>Produtos</h1><p class="descricao">Gerencie os produtos vendidos no restaurante.</p></div>
   <a class="botao primario" routerLink="/admin/produtos/novo">+ Novo produto</a>
 </div>
+<p class="trilha"><a routerLink="/admin/produtos/consultar-codigo">Consultar código de barras</a>
+  <a routerLink="/admin/categorias">Consultar categorias</a> <a routerLink="/admin/estoque">Consultar estoque</a></p>
 @if (toast()) { <div class="toast" role="status">{{ toast() }}</div> }
 <section class="card" aria-label="Gerenciamento de produtos">
   <form class="filtros" [formGroup]="formulario" (ngSubmit)="filtrar()" novalidate>
@@ -33,13 +35,14 @@
   @if (pagina(); as dados) {
     <div class="tabela" [attr.aria-busy]="carregando()"><table>
       <caption class="sr-only">Produtos cadastrados</caption>
-      <thead><tr><th scope="col">Produto</th><th scope="col">Categoria</th><th scope="col">Preço</th><th scope="col">Status</th><th scope="col">Ações</th></tr></thead>
+      <thead><tr><th scope="col">Produto</th><th scope="col">Categoria</th><th scope="col" class="numero">Preço</th><th scope="col">Status</th><th scope="col">Ações</th></tr></thead>
       <tbody>@for (produto of dados.content; track produto.id) {
         <tr><td><strong>{{ produto.nome }}</strong><span class="codigo">{{ produto.codigoBarras }}</span></td>
-          <td>{{ produto.categoria.nome }}</td><td>{{ produto.preco | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+          <td>{{ produto.categoria.nome }}</td><td class="numero">{{ produto.preco | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
           <td><span class="badge" [class.ativo]="produto.ativo" [class.inativo]="!produto.ativo">{{ produto.ativo ? 'Ativo' : 'Inativo' }}</span></td>
           <td><div class="acoes"><a [routerLink]="['/admin/produtos', produto.id, 'editar']">Editar</a>
-            @if (produto.ativo) { <button type="button" class="status" (click)="inativar(produto)" [disabled]="inativandoId() !== null">{{ inativandoId() === produto.id ? 'Salvando…' : 'Inativar' }}</button> }
+            <a routerLink="/admin/estoque" [queryParams]="{ filtro: produto.codigoBarras }">Estoque do produto</a>
+            @if (produto.ativo) { <button type="button" class="pequeno" (click)="inativar(produto)" [disabled]="inativandoId() !== null">{{ inativandoId() === produto.id ? 'Salvando…' : 'Inativar' }}</button> }
           </div></td></tr>
       } @empty { <tr><td colspan="5" class="estado">Nenhum produto encontrado.</td></tr> }</tbody>
     </table></div>

@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
+import { catchError, defaultIfEmpty, map, of } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 
 export const authGuard: CanActivateFn = (_route, state) => {
@@ -10,6 +10,7 @@ export const authGuard: CanActivateFn = (_route, state) => {
   if (!authService.estaAutenticado()) return login;
   return authService.validarSessao().pipe(
     map(() => true),
-    catchError(() => of(login))
+    catchError(() => of(login)),
+    defaultIfEmpty(login)
   );
 };

@@ -1,0 +1,86 @@
+<main class="pagina">
+  <section [inert]="modal() || !!cancelando()">
+  <nav class="trilha" aria-label="Atalhos"><a routerLink="/comandas">← Voltar às comandas</a></nav>
+  <div class="cabecalho">
+    <div class="titulo"><h1>Extrato da comanda {{ numero }}</h1>
+      @if (extrato(); as e) { <p><span class="sr-only">Status da comanda: </span><span class="badge" [class]="e.comanda.status">{{ rotulos[e.comanda.status] }}</span></p> }
+    </div>
+    <div class="acoes">
+      <button type="button" (click)="carregar()" [disabled]="ocupado()">Atualizar extrato</button>
+      @if (extrato(); as e) {
+        @if (e.comanda.status !== 'BLOQUEADA') {
+          <a class="botao" routerLink="/pesagem" [queryParams]="{ numero: e.comanda.numero }">Registrar pesagem</a>
+        }
+        @if (podeOperar && e.comanda.status === 'EM_USO') {
+          <button type="button" class="primario" (click)="abrirAdicao()" [disabled]="ocupado()">Adicionar produto unitário</button>
+        }
+        @if (podeLiberar()) {
+          <button type="button" (click)="liberar()" [disabled]="ocupado()">Liberar comanda sem consumo</button>
+        }
+      }
+    </div>
+  </div>
+  @if (erro()) { <p class="aviso erro" role="alert">{{ erro() }}</p> }
+  @if (ocupado()) { <p class="estado" role="status">Aguarde…</p> }
+  @if (extrato(); as e) {
+    <div class="card">
+    <div class="tabela"><table>
+      <caption>Histórico de consumo — valores em reais, horário de Brasília</caption>
+      <thead><tr><th>Item</th><th class="numero">Quantidade / peso</th><th class="numero">Preço</th><th class="numero">Valor</th><th>Situação</th><th>Ação</th></tr></thead>
+      <tbody>
+        @for (item of e.itens; track item.id) {
+          <tr [class.cancelado]="item.status === 'CANCELADO'">
+            <td>{{ item.descricao }}<small>{{ item.dataLancamento | date:'dd/MM/yyyy HH:mm:ss':'-0300' }}</small></td>
+            <td class="numero">{{ item.tipo === 'PESO' ? item.pesoEmGramas + ' g' : item.quantidade + ' un.' }}</td>
+            <td class="numero">R$ {{ (item.tipo === 'PESO' ? item.precoKg : item.precoUnitario) | number:'1.2-2':'pt-BR' }}{{ item.tipo === 'PESO' ? '/kg' : '/un.' }}</td>
+            <td class="numero valor">R$ {{ item.valor | number:'1.2-2':'pt-BR' }}</td>
+            <td><span class="badge" [class.ativo]="item.status === 'ATIVO'">{{ item.status === 'ATIVO' ? 'Ativo' : 'Cancelado' }}</span>
+              @if (item.status === 'CANCELADO') {
+                <small>{{ item.justificativa }} — {{ item.dataCancelamento | date:'dd/MM/yyyy HH:mm:ss':'-0300' }}</small>
+              }
+            </td>
+            <td>@if (podeOperar && item.status === 'ATIVO' && e.comanda.status === 'EM_USO') {
+              <button type="button" class="perigo pequeno" (click)="solicitarCancelamento(item)" [disabled]="ocupado() || !!pendente()">Cancelar item</button>
+            }</td>
+          </tr>
+        } @empty { <tr><td colspan="6" class="estado">Nenhum item lançado.</td></tr> }
+      </tbody>
+    </table></div>
+    <div class="totais">
+      <p><span>Subtotal por peso:</span> R$ {{ e.subtotalPeso | number:'1.2-2':'pt-BR' }}</p>
+      <p><span>Subtotal unitários:</span> R$ {{ e.subtotalUnitarios | number:'1.2-2':'pt-BR' }}</p>
+      <p class="total"><span>Total dos itens ativos:</span> <strong>R$ {{ e.total | number:'1.2-2':'pt-BR' }}</strong></p>
+    </div>
+    </div>
+  }
+  </section>
+  @if (modal()) {
+    <dialog appModal open aria-modal="true" aria-labelledby="adicao-titulo" (fechar)="fecharAdicao()">
+      <h2 id="adicao-titulo">Adicionar produto unitário</h2>
+      <form (ngSubmit)="adicionar()">
+        <label>Código de barras <input name="codigo" autofocus maxlength="50" required [(ngModel)]="codigoBarras" [disabled]="ocupado() || !!pendente()" /></label>
+        <p class="ajuda">Leia com o leitor de código de barras ou digite o código.</p>
+        <label>Quantidade <input name="quantidade" type="number" min="1" max="2147483647" step="1" required [(ngModel)]="quantidade" [disabled]="ocupado() || !!pendente()" /></label>
+        @if (erro()) { <p class="aviso erro" role="alert">{{ erro() }}</p> }
+        <div class="acoes">
+          <button type="submit" class="primario" [disabled]="ocupado()">{{ pendente() ? 'Repetir lançamento' : 'Adicionar' }}</button>
+          <button type="button" (click)="fecharAdicao()" [disabled]="ocupado() || !!pendente()">Voltar</button>
+        </div>
+      </form>
+    </dialog>
+  }
+  @if (cancelando(); as item) {
+    <dialog appModal open aria-modal="true" aria-labelledby="cancelamento-titulo" (fechar)="desistirCancelamento()">
+      <h2 id="cancelamento-titulo">Confirmar cancelamento</h2>
+      <p>Cancelar {{ item.descricao }}? O histórico será preservado e produtos unitários retornarão ao estoque.</p>
+      <form (ngSubmit)="confirmarCancelamento()">
+        <label>Justificativa <textarea name="justificativa" required maxlength="500" [(ngModel)]="justificativa" [disabled]="ocupado()"></textarea></label>
+        @if (erro()) { <p class="aviso erro" role="alert">{{ erro() }}</p> }
+        <div class="acoes">
+          <button type="submit" class="perigo" [disabled]="ocupado()">Confirmar cancelamento</button>
+          <button type="button" (click)="desistirCancelamento()" [disabled]="ocupado()">Voltar</button>
+        </div>
+      </form>
+    </dialog>
+  }
+</main>

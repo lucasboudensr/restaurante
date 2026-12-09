@@ -25,7 +25,7 @@ function Wait-ForService([string]$Url, [string]$ServiceName, [string]$StateFile,
                 Write-Host "$ServiceName disponível em $Url." -ForegroundColor Green
                 return
             }
-        } catch [System.Net.WebException] { }
+        } catch { } # Serviço ainda indisponível; o tipo da exceção muda entre PowerShell 5.1 e 7.
         Start-Sleep -Seconds 1
     }
     throw "$ServiceName não respondeu em $TimeoutSeconds segundos. Consulte os logs em $runtimeDirectory."

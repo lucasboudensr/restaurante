@@ -1,6 +1,6 @@
+.card { max-width: 48rem; }
 .campo { margin-bottom: 1.1rem; }
-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-legend { font-weight: 700; color: #0f172a; margin-bottom: 1.25rem; }
-.rodape { margin-top: 1.5rem; }
-.toast { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 10; padding: .9rem 1.2rem; border-radius: .4rem;
-  color: #065f46; background: #d1fae5; border: 1px solid #6ee7b7; box-shadow: 0 .25rem 1rem #0002; }
+.campo .erro { margin-top: .35rem; }
+legend { margin-bottom: 1.25rem; font-size: 1.1rem; font-weight: 680; }
+.rodape { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--inox-200); }
+a { display: inline-block; margin-bottom: .6rem; font-size: .875rem; }

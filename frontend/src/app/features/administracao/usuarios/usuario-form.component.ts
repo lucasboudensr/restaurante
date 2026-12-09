@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -11,6 +11,7 @@ import { erroAdministracao } from '../administracao-error';
 import { senhaValida, textoObrigatorio } from './usuario-form.validators';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-usuario-form',
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './usuario-form.component.html',
@@ -25,6 +26,7 @@ export class UsuarioFormComponent implements OnInit {
   protected readonly editando = this.route.snapshot.paramMap.has('id');
   private id = Number.NaN;
   private consulta?: Subscription;
+  private gravacao?: Subscription;
   private emailOriginal = '';
   private versao?: number;
   protected readonly perfis = PERFIS;
@@ -50,6 +52,7 @@ export class UsuarioFormComponent implements OnInit {
   }
 
   protected carregar(): void {
+    this.gravacao?.unsubscribe();
     this.consulta?.unsubscribe();
     this.pronto.set(false);
     this.formulario.reset();
@@ -91,7 +94,7 @@ export class UsuarioFormComponent implements OnInit {
     const requisicao = this.editando
       ? this.service.atualizar(this.id, { ...dados, senha: dados.senha || undefined, ...(this.versao === undefined ? {} : { versao: this.versao }) })
       : this.service.criar(dados);
-    requisicao.pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.salvando.set(false))).subscribe({
+    this.gravacao = requisicao.pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.salvando.set(false))).subscribe({
       next: usuario => this.concluir(usuario),
       error: erro => this.mensagemErro.set(erroAdministracao(erro,
         'Não foi possível salvar o usuário. Confira os dados e tente novamente.',

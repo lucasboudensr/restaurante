@@ -1,17 +1,6 @@
+// Base visual em src/styles.scss; aqui ficam somente os ajustes comuns às telas administrativas.
 :host { display: block; }
-.cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; }
-h1 { margin: 0 0 .5rem; font-size: 1.75rem; color: #0f172a; } h2 { margin-top: 0; font-size: 1.1rem; }
-p { line-height: 1.5; } .descricao, .ajuda { color: #64748b; margin: 0; } .ajuda { font-size: .875rem; }
-.card { background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; padding: 1.5rem; }
-button, .botao { display: inline-flex; align-items: center; justify-content: center; padding: .7rem 1rem; border: 1px solid #cbd5e1; border-radius: .4rem; background: #fff; color: #334155; font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; text-decoration: none; gap: .5rem; }
-.primario { background: #1d4ed8; color: #fff; border-color: #1d4ed8; } button:hover, .botao:hover { filter: brightness(.95); }
-button:disabled { opacity: .55; cursor: not-allowed; } a { color: #1d4ed8; }
-input:not([type=checkbox]), select { width: 100%; padding: .7rem .8rem; border: 1px solid #94a3b8; border-radius: .4rem; font: inherit; background: #fff; color: #0f172a; }
-label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: .4rem; }
-input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-input[aria-invalid=true] { border-color: #b91c1c; }
-.erro { color: #b91c1c; font-size: .875rem; } .aviso { padding: 1rem; border-radius: .4rem; margin: 1rem 0; }
-.aviso.erro { background: #fef2f2; border: 1px solid #fecaca; } .sucesso { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
-.acoes { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
-.estado { padding: 2rem; text-align: center; color: #475569; }
-@media (max-width: 600px) { .cabecalho { align-items: flex-start; flex-direction: column; } .card { padding: 1rem; } }
+label:not(:has(input, select, textarea)) { margin-bottom: .4rem; }
+td strong { font-weight: 650; }
+td .acoes { flex-wrap: nowrap; }
+.erro { overflow-wrap: anywhere; }

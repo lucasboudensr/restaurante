@@ -6,6 +6,9 @@
 @if (mensagemErro()) {
   <div class="aviso erro" role="alert">{{ mensagemErro() }}
     @if (!pronto() && !carregando()) { <button type="button" (click)="carregar()">Tentar novamente</button> }
+    @if (editando && pronto()) {
+      <button type="button" (click)="carregar()" [disabled]="salvando()">Recarregar cadastro (descarta alterações locais)</button>
+    }
   </div>
 }
 @if (pronto()) {

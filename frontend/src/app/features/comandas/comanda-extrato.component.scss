@@ -1,0 +1,12 @@
+.titulo { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.valor { font-weight: 650; }
+.cancelado { color: var(--inox-600); }
+.cancelado .valor { text-decoration: line-through; font-weight: 400; }
+.totais { display: grid; justify-content: end; gap: .3rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--inox-500); font-variant-numeric: tabular-nums; }
+.totais p { display: flex; justify-content: space-between; align-items: baseline; gap: 2rem; }
+.totais span { color: var(--inox-600); }
+.total strong { font-size: 1.6rem; font-stretch: 108%; }
+dialog { position: fixed; inset: 0; z-index: 30; width: calc(100% - 2rem); max-width: 30rem; max-height: calc(100dvh - 2rem); margin: auto; padding: 1.5rem; overflow: auto; border: 0; border-radius: var(--raio-grande); color: inherit; box-shadow: 0 0 0 100vmax rgb(47 13 33 / 60%); }
+dialog h2 { margin-bottom: .75rem; }
+form { display: grid; gap: 1rem; margin-top: 1.25rem; }
+form .aviso { margin: 0; }

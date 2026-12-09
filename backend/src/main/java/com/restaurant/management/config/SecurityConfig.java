@@ -27,6 +27,8 @@ import com.restaurant.management.repository.UsuarioRepository;
 import com.restaurant.management.security.JwtAuthenticationFilter;
 import com.restaurant.management.dto.ApiError;
 
+import jakarta.servlet.DispatcherType;
+
 import tools.jackson.databind.ObjectMapper;
 
 @Configuration
@@ -45,6 +47,8 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
+                        // O despacho interno de erro não repete a autenticação JWT; negá-lo trocaria o erro original por 401.
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/v1/health", "/api/v1/auth/login").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions

@@ -24,6 +24,10 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
     @EntityGraph(attributePaths = "categoria")
     Optional<Produto> findById(Long id);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Produto p WHERE p.codigoBarras = :codigo")
+    Optional<Produto> buscarPorCodigoParaAtualizacao(String codigo);
+
     boolean existsByCodigoBarras(String codigoBarras);
     boolean existsByCodigoBarrasAndIdNot(String codigoBarras, Long id);
 

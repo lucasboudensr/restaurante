@@ -1,0 +1,23 @@
+.situacao { margin-bottom: 1rem; color: var(--inox-600); }
+.situacao:empty { display: none; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: .9rem; }
+.grade > .estado { grid-column: 1 / -1; }
+article { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--inox-200); border-radius: var(--raio-grande); background: var(--inox-0); }
+// O topo colorido permite localizar o estado à distância; o rótulo mantém a informação sem depender da cor.
+.topo { display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem; padding: .8rem 1rem; }
+.LIVRE > .topo { background: var(--couve-100); }
+.EM_USO > .topo { background: var(--gema-400); }
+.BLOQUEADA > .topo { background: var(--pimenta-100); }
+.topo .badge { background: var(--inox-0); }
+h2 { font-size: 2rem; font-weight: 740; font-stretch: 112%; line-height: 1; font-variant-numeric: tabular-nums; }
+h2 span { display: block; margin-bottom: .25rem; font-size: .8125rem; font-weight: 500; font-stretch: 100%; }
+.atalhos { display: grid; flex: 1; align-content: start; padding: .6rem 1rem; font-size: .9375rem; }
+.atalhos a { padding: .3rem 0; }
+article > button { margin: 0 1rem 1rem; }
+@media (max-width: 600px) {
+  .grade { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .75rem; }
+  .topo { padding: .7rem .75rem; }
+  .atalhos { padding: .5rem .75rem; font-size: .875rem; }
+  article > button { margin: 0 .75rem .75rem; }
+  h2 { font-size: 1.6rem; }
+}
