@@ -26,8 +26,8 @@ docker compose version
 Clone o repositório e entre na pasta:
 
 ```powershell
-git clone https://github.com/CAMPUSCEUB/ToqueEspecial.git
-Set-Location ToqueEspecial
+git clone https://github.com/lucasboudensr/restaurante.git
+Set-Location restaurante
 ```
 
 Antes de começar uma tarefa, atualize a branch principal e crie uma branch de
